@@ -1,0 +1,6 @@
+.git
+.idea
+.vscode
+src
+target/*
+!target/jenkins-java-lab-1.0.0.jar

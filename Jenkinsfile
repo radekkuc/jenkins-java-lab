@@ -7,6 +7,12 @@ pipeline {
 
     options {
         skipDefaultCheckout()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        IMAGE_NAME = 'calculator'
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
     }
 
     stages {
@@ -41,19 +47,30 @@ pipeline {
                                  fingerprint: true
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t "$IMAGE_NAME:$IMAGE_TAG" .'
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh '''
+                    result=$(docker run --rm "$IMAGE_NAME:$IMAGE_TAG")
+                    test "$result" = "5"
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'CI pipeline completed successfully!'
+            echo "Image created: ${IMAGE_NAME}:${IMAGE_TAG}"
         }
 
         failure {
-            echo 'CI pipeline failed!'
-        }
-
-        always {
-            echo "Build number: ${env.BUILD_NUMBER}"
+            echo 'Pipeline failed!'
         }
     }
 }
